@@ -1,4 +1,4 @@
-import {targetLabel,explain} from './explain.js?v=1.7';
+import {targetLabel,explain} from './explain.js?v=1.8';
 // Printable PDF report. No model information is transmitted.
 const OK='Godkjent',NA='Ikke relevant';
 const labels=['OK','Mangler','Tom verdi','Feil verdi','Andre avvik',NA];
@@ -18,7 +18,7 @@ table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:8.5pt;mar
 `;
 export function buildReport(doc,{rows,run}){
 const el=(tag,text,cls)=>{const n=doc.createElement(tag);if(text!==undefined)n.textContent=String(text);if(cls)n.className=cls;return n;};
-const body=doc.body;body.replaceChildren();doc.documentElement.lang='nb';doc.title='Vinderen_IFC-kontroll_'+new Date(run.finished).toISOString().slice(0,10);const style=el('style',css);doc.head.append(style);const banner=el('div',undefined,'banner');banner.append(el('h1','IFC-kontrollrapport'),el('p','Gangbro over Vinderenkrysset · 12204271','subtitle'),el('p','IFC Quality Checker Web 1.7 · '+formats.format(new Date(run.finished)),'meta'),el('p','Kontrollstatus: '+run.status,'meta'),el('p','Kontrollert: '+run.files.join(' · '),'meta'));body.append(banner);
+const body=doc.body;body.replaceChildren();doc.documentElement.lang='nb';doc.title='Vinderen_IFC-kontroll_'+new Date(run.finished).toISOString().slice(0,10);const style=el('style',css);doc.head.append(style);const banner=el('div',undefined,'banner');banner.append(el('h1','IFC-kontrollrapport'),el('p','Gangbro over Vinderenkrysset · 12204271','subtitle'),el('p','IFC Quality Checker Web 1.8 · '+formats.format(new Date(run.finished)),'meta'),el('p','Kontrollstatus: '+run.status,'meta'),el('p','Kontrollert: '+run.files.join(' · '),'meta'));body.append(banner);
 if(run.status!=='Kontroll ferdig'||rows.some(r=>r.status==='Lesefeil'))body.append(el('p','Kontrollen kan være ufullstendig. Se status og lesefeil før resultatet brukes til leveransegodkjenning.','notice'));
 body.append(el('h2','Sammendrag'));const counts=countStatuses(rows),total=rows.length,applicable=total-counts[5];body.append(el('p',number(applicable)+' kontrollpunkter · '+number(counts[0])+' godkjent · '+number(applicable-counts[0])+' avvik · '+number(counts[5])+' ikke relevant. Godkjent andel: '+percent(counts[0],applicable)+'. Diagrammet inkluderer alle resultater.'));
 const overview=el('div',undefined,'overview');const ns='http://www.w3.org/2000/svg';const svg=doc.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 180 180');svg.setAttribute('class','chart');svg.setAttribute('role','img');svg.setAttribute('aria-label',labels.map((s,i)=>s+': '+counts[i]).join(', '));

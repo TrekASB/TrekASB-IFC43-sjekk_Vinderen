@@ -4,9 +4,9 @@ export const targetLabel=r=>isPsetOnly(r)?'Hele Pset: '+r.pset:r.prop||'–';
 export function explain(r){const p=r.pset||'Pset',prop=r.prop||'egenskap',attr=p==='Attributter';
 switch(r.status){
 case 'Mangler Pset':return isPsetOnly(r)?'Hele Pset '+p+' mangler på objektet. Tilordne Pset i fagmodellen. Ingen enkeltegenskaper er definert i denne regelen.':'Pset '+p+' mangler, derfor kan '+prop+' ikke kontrolleres. Tilordne Pset og egenskapen.';
-case 'Mangler egenskap':return 'Egenskap '+prop+' mangler i Pset '+p+'. Legg den til.';
+case 'Mangler egenskap':if(r.foundNames?.length)return 'Eksakt egenskapsnavn '+prop+' mangler i Pset '+p+'. Fant '+r.foundNames.join(', ')+'. Rett egenskapsnavnet i modellen; mellomrom og understrek er ikke likeverdige.';return 'Egenskap '+prop+' mangler i Pset '+p+'. Legg den til.';
 case 'Mangler attributt':return 'IFC-attributtet '+prop+' mangler.';
-case 'Mangler IFCEntity':return 'Påkrevd IFC-entitet '+(r.scope||r.type)+' finnes ikke i modellen.';
+case 'Mangler IFCEntity':if(r.scope==='Modellnivå (automatisk)')return 'Fant ingen relevant IfcFacility, IfcRoad, IfcBridge, IfcBuilding, IfcRailway eller IfcMarineFacility direkte under IfcSite via IfcRelAggregates. Kontroller modellstrukturen.';return 'Påkrevd IFC-entitet '+(r.scope||r.type)+' finnes ikke i modellen.';
 case 'Tom verdi':return (attr?'Attributtet ':'Egenskapen ')+prop+' finnes, men er tom. Fyll inn en verdi.';
 case 'Feil verdi':return (attr?'Attributtet ':'Egenskapen ')+prop+' har en verdi som ikke oppfyller kravet. Se krav og funnet verdi.';
 case 'Lesefeil':return 'IFC-filen kunne ikke kontrolleres fullstendig. Se funnet verdi for feilmelding.';
