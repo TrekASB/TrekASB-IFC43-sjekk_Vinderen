@@ -7,7 +7,7 @@ export function evaluate(actual,exists,mode,want){if(!exists)return 'Mangler ege
 // Explicit mappings; do not infer discipline from file names.
 const normalizeDiscipline=value=>String(value??'').trim().toUpperCase();
 const disciplineSets=Object.freeze({
-  IFC_VEI:new Set(['VEI']),
+  IFC_VEI:new Set(['VEG']),
   IFC_VA:new Set(['VAO']),
   IFC_VAO:new Set(['VAO']),
   IFC_EL:new Set(['EL']),

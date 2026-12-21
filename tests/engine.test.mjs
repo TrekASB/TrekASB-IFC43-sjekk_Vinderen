@@ -1,6 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {check, OK, NA, isDeviation} from '../engine.js';
+import {defaults} from '../rules.js';
 
 const types=['IFCELEMENT','IFCGEOMODEL','IFCEARTHWORKSCUT','IFCEARTHWORKSFILL',
   'IFCOPENINGELEMENT','IFCRELVOIDSELEMENT','IFCRELAGGREGATES','IFCRELDEFINESBYPROPERTIES',
@@ -21,12 +22,12 @@ function apiFor(lines){
 }
 const product=(type,Representation)=>({type,Representation,Name:ref('Test'),GlobalId:ref('guid')});
 const voids=(host,child)=>({type:W.IFCRELVOIDSELEMENT,RelatingBuildingElement:ref(host),RelatedOpeningElement:ref(child)});
-const rules=[['IfcElement','IFC_Felles','A200_Fagkode','En av verdiene','vei, vao'],
+const rules=[['IfcElement','IFC_Felles','A200_Fagkode','En av verdiene','veg, vao'],
              ['IfcElement','IFC_Felles','A201_MMI','Eksakt verdi','350']];
 function run(lines, selected=rules){return check(apiFor(lines),0,'synthetic.ifc',selected,W)}
 function example(hostRepresentation=null,childType=W.IFCEARTHWORKSCUT,withRel=true){
   const lines=new Map([[1,product(W.IFCGEOMODEL,hostRepresentation)],
-    [2,product(childType,ref(999))],[3,{type:W.IFCPROPERTYSINGLEVALUE,Name:ref('A200_Fagkode'),NominalValue:ref('vei')}],
+    [2,product(childType,ref(999))],[3,{type:W.IFCPROPERTYSINGLEVALUE,Name:ref('A200_Fagkode'),NominalValue:ref('veg')}],
     [4,{type:W.IFCPROPERTYSINGLEVALUE,Name:ref('A201_MMI'),NominalValue:ref('350')}],
     [5,{type:W.IFCPROPERTYSET,Name:ref('IFC_Felles'),HasProperties:[ref(3),ref(4)]}],
     [6,{type:W.IFCRELDEFINESBYPROPERTIES,RelatingPropertyDefinition:ref(5),RelatedObjects:[ref(2)]}]]);
@@ -73,4 +74,24 @@ test('a missing Pset on the actual cut still creates deviations',()=>{
   const rows=run(lines);
   assert.ok(rows.filter(r=>r.express===1).every(r=>r.status===NA));
   assert.ok(rows.filter(r=>r.express===2).every(r=>r.status==='Mangler Pset'));
+});
+
+test('default fagkode uses veg, not vei; IFC_VEI is required for veg',()=>{
+  const selected=defaults.filter(r=>r[2]==='A200_Fagkode'||r[1]==='IFC_VEI');
+  const lines=example();
+  let rows=run(lines,selected).filter(r=>r.express===2);
+  assert.equal(rows.find(r=>r.prop==='A200_Fagkode').status,OK);
+  assert.equal(rows.find(r=>r.pset==='IFC_VEI').status,'Mangler Pset');
+  lines.set(8,{type:W.IFCPROPERTYSET,Name:ref('IFC_VEI'),HasProperties:[]});
+  lines.set(9,{type:W.IFCRELDEFINESBYPROPERTIES,RelatingPropertyDefinition:ref(8),RelatedObjects:[ref(2)]});
+  rows=run(lines,selected).filter(r=>r.express===2);
+  assert.equal(rows.find(r=>r.pset==='IFC_VEI').status,OK);
+  lines.get(3).NominalValue=ref('vei');
+  rows=run(lines,selected).filter(r=>r.express===2);
+  assert.equal(rows.find(r=>r.prop==='A200_Fagkode').status,'Feil verdi');
+  assert.equal(rows.some(r=>r.pset==='IFC_VEI'),false);
+  lines.get(3).NominalValue=ref(' VEG ');
+  rows=run(lines,selected).filter(r=>r.express===2);
+  assert.equal(rows.find(r=>r.prop==='A200_Fagkode').status,OK);
+  assert.equal(rows.find(r=>r.pset==='IFC_VEI').status,OK);
 });
